@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f0b08" />
+    <meta name="description" content="AI-powered espresso recipe calculator. Get exact grind settings, dose, and yield for your machine and beans." />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Espresso Coach" />
+    <meta property="og:description" content="AI-powered espresso recipe calculator for your exact machine and beans." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://espressocoach.app" />
+
+    <!-- PWA -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+    <title>Espresso Coach — Dial In Your Perfect Shot</title>
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body, #root { height: 100%; }
+      body { background: #0f0b08; color: #e8dcc8; font-family: 'EB Garamond', Georgia, serif; -webkit-font-smoothing: antialiased; }
+      /* iOS safe area */
+      body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
