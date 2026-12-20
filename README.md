@@ -1,14 +1,14 @@
 # Espresso Coach ☕
 
-AI-powered espresso recipe calculator. Free, no account needed, no tracking.
+Espresso dial-in tool. Free, no account needed, no tracking.
 
-Enter your machine and beans — get exact grind settings, dose, yield, water temp, and puck prep tips.
+Set your machine (and grinder), pick your beans, get a starting grind, dose and yield, then rate each shot to get the next adjustment. Shot log is saved on the device.
 
 ---
 
 ## Tech Stack
 
-- **Frontend**: React + Vite (PWA)
+- **Frontend**: one static page, `public/index.html` (no build step)
 - **Backend**: Vercel serverless functions
 - **AI**: Anthropic Claude API
 - **Hosting**: Vercel (free tier)
@@ -27,7 +27,6 @@ Enter your machine and beans — get exact grind settings, dose, yield, water te
 
 ```bash
 cd espresso-coach
-npm install
 git init
 git add .
 git commit -m "Initial commit"
@@ -47,7 +46,6 @@ In Vercel → Settings → Environment Variables:
 | Name | Value |
 |------|-------|
 | `ANTHROPIC_API_KEY` | `sk-ant-api03-...` |
-| `VITE_APP_URL` | `https://your-project.vercel.app` |
 
 Then Deployments → Redeploy.
 
@@ -57,19 +55,6 @@ Then Deployments → Redeploy.
 
 1. Buy `espressocoach.app` (~$12/yr) from Namecheap or Cloudflare
 2. Vercel → Settings → Domains → add your domain
-3. Update `VITE_APP_URL` env var to your real domain and redeploy
-
----
-
-## PWA — Add to Home Screen
-
-On iPhone: open site in Safari → Share → "Add to Home Screen". Installs like a native app.
-
-Add these icon files to `/public/` before launch (generate free at https://favicon.io):
-- `icons/icon-192.png` (192×192)
-- `icons/icon-512.png` (512×512)
-- `apple-touch-icon.png` (180×180)
-- `favicon.ico`
 
 ---
 
@@ -90,7 +75,6 @@ Rate limiting is built in: 20 lookups per IP per day stops abuse without affecti
 ## Local Development
 
 ```bash
-npm install
 cp .env.example .env   # fill in ANTHROPIC_API_KEY
 npm install -g vercel
 vercel dev             # runs at http://localhost:3000
@@ -104,25 +88,10 @@ vercel dev             # runs at http://localhost:3000
 espresso-coach/
 ├── api/
 │   └── lookup-bean.js    ← Anthropic proxy + rate limiting
-├── src/
-│   ├── main.jsx
-│   └── App.jsx           ← All UI and logic
 ├── public/
-│   ├── privacy.html      ← Privacy policy
-│   └── icons/            ← PWA icons (add these)
-├── index.html
-├── vite.config.js
-├── vercel.json
-├── .env.example
-└── package.json
+│   ├── index.html        ← the whole app (machines, dial-in logic, shot log)
+│   └── privacy.html
+└── vercel.json
 ```
 
----
-
-## Troubleshooting
-
-**Bean lookup fails** → Check `ANTHROPIC_API_KEY` is set in Vercel env vars and redeployed.
-
-**Shot log disappeared** → Shot history lives in localStorage. Clearing browser data removes it — known limitation of the no-account approach.
-
-**PWA not installing** → Requires HTTPS. Works on Vercel automatically, not on localhost.
+Machine and grinder presets live in the `MACHINES` and `GRINDERS` arrays near the top of the script in `public/index.html`.
