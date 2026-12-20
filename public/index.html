@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espresso Coach: dial in your espresso</title>
+<meta name="description" content="Pick your machine and beans, get a starting grind, dose and yield, then rate each shot to get your next adjustment. Free, no account.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0d0c);--ink:light-dark(#14110f,#f4eee8);--mute:light-dark(#6f655e,#a99d94);--line:light-dark(#e9e4df,#2a2421);--soft:light-dark(#f5f2ee,#1a1614);--esp:#14110f;--tan:#ff5a1f;--milk:#e9e1d6;--ok:#2f9e6e;--sour:#d99a12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:800;line-height:1.02;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+label,.lab{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+input,select{font:inherit;font-size:16px;width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:46px;padding:11px 20px;border-radius:999px;border:0;cursor:pointer;background:var(--tan);color:#fff}
+button.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+button:disabled{opacity:.5;cursor:default}
+.small{font-size:13px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<style>
+.hero{background:var(--bg);color:var(--ink);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;right:-180px;top:-160px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#c9772f 0 18%,#8a4a1e 19% 34%,#4a2814 35% 52%,#2a1810 53% 70%,transparent 71%);opacity:.16}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 0;position:relative}
+.mark{font-family:Archivo;font-stretch:125%;font-weight:900;font-size:18px;color:var(--ink);text-decoration:none}
+.mark i{color:var(--tan);font-style:normal}
+.topbar a.lnk{color:var(--mute);font-size:14px}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:center;padding:28px 0 48px;position:relative}
+@media(max-width:860px){.herogrid{grid-template-columns:minmax(0,1fr);padding-bottom:36px}}
+.hero h1{font-size:clamp(40px,7vw,72px);color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--tan)}
+.hero p{color:var(--mute);font-size:18px;max-width:42ch;margin:16px 0 0}
+.ticket{background:#14110f;color:#f4eee8;border-radius:22px;padding:22px 22px 18px;position:relative;border:1px solid #2e2723;box-shadow:0 30px 60px -24px rgba(20,17,15,.5)}
+.ticket::after{content:"";position:absolute;left:18px;right:18px;top:96px;border-top:2px dashed #3d3430}
+.tk-top{display:flex;justify-content:space-between;gap:12px;align-items:start;min-height:64px}
+.tk-bean{font-family:Archivo;font-stretch:110%;font-weight:800;font-size:22px;line-height:1.1}
+.tk-mach{font-size:13px;color:#a99d94;margin-top:4px}
+.tk-tag{background:var(--tan);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tk-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:30px}
+.tk-nums div span{display:block;font-size:12px;color:#a99d94;font-weight:600}
+.tk-nums b{font-family:Archivo;font-stretch:125%;font-weight:900;font-size:clamp(24px,4.4vw,40px);line-height:1}
+.tk-nums small{font-size:13px;font-weight:600}
+.tk-basis{margin-top:16px;font-size:13px;color:#cbbfb4;border-top:1px solid #2e2723;padding-top:12px}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar"><a class="mark" href="#top">dial<i>·</i>in</a><a class="lnk" href="#log">Shot log</a></div>
+    <div class="herogrid">
+      <div>
+        <h1>Your next shot, <em>figured out.</em></h1>
+        <p>Set your machine, pick your beans, and get a starting recipe. Then taste, tap, and get the next move.</p>
+      </div>
+      <div class="ticket" aria-live="polite" aria-label="Your next shot">
+        <div class="tk-top">
+          <div><div class="tk-bean" id="tkBean">Pick your beans</div><div class="tk-mach" id="tkMach"></div></div>
+          <span class="tk-tag" id="tkTag">Next shot</span>
+        </div>
+        <div class="tk-nums">
+          <div><span>Grind</span><b id="tkGrind">–</b></div>
+          <div><span>Dose</span><b id="tkDose">–</b><small>g</small></div>
+          <div><span>Yield</span><b id="tkYield">–</b><small>g</small></div>
+          <div><span>Time</span><b id="tkTime">–</b><small>s</small></div>
+        </div>
+        <div class="tk-basis" id="tkBasis">Set your machine below to get started.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.step{padding:40px 0;border-bottom:1px solid var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sh h2{font-size:clamp(26px,4vw,38px)}
+.kick{font-size:13px;font-weight:700;color:var(--tan);margin-bottom:6px}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--soft);border-radius:16px;padding:14px 18px}
+.summary b{font-family:Archivo;font-stretch:110%;font-size:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;min-height:72px;display:block;background:var(--bg)}
+.tile:hover{border-color:var(--ink)}
+.tile:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+.tile[aria-pressed=true]{border-color:var(--tan);box-shadow:inset 0 0 0 1.5px var(--tan)}
+.tile b{display:block;font-size:15px;line-height:1.25}
+.tile span{font-size:13px;color:var(--mute)}
+</style>
+<main id="top">
+<section class="step" id="s-machine">
+  <div class="wrap">
+    <div class="sh"><div><div class="kick">Step 1 of 4</div><h2>Your machine</h2></div></div>
+    <div id="machSummary" class="summary" hidden>
+      <div><div class="small">Dialing in on</div><b id="machName"></b><div class="small" id="machSrc"></div><div class="small" id="grSrc"></div></div>
+      <div class="chips"><button class="ghost" id="machChange" type="button">Change machine</button><button class="ghost" id="grChange" type="button" hidden>Change grinder</button></div>
+    </div>
+    <div id="machPick">
+      <p class="small" style="margin:0">Pick your espresso machine. We'll remember it.</p>
+      <div id="tiles"></div>
+    </div>
+    <div id="grPick" hidden>
+      <div class="grp" id="grPickHead">Which grinder do you use with it?</div>
+      <div class="tiles" id="gtiles"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;color:var(--ink);font-size:15px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+label{outline:3px solid var(--tan);outline-offset:2px}
+.beangrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.beangrid{grid-template-columns:minmax(0,1fr)}}
+.lookup{display:flex;gap:10px;flex-wrap:wrap}
+.lookup input{flex:1 1 240px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 14px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.chip:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+.chip .star{color:var(--tan)}
+.card{border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:12px;margin:14px 0}
+.facts b{display:block;font-family:Archivo;font-stretch:115%;font-size:22px}
+.src a{color:var(--tan)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+</style>
+<section class="step" id="s-beans">
+  <div class="wrap">
+    <div class="sh"><div><div class="kick">Step 2 of 4</div><h2>Your beans</h2></div></div>
+    <div class="beangrid">
+      <div>
+        <form class="lookup" id="lookupForm">
+          <input id="beanQuery" placeholder="Roaster and coffee, e.g. Onyx Monarch" autocomplete="off" aria-label="Coffee to look up">
+          <button id="lookupBtn" type="submit">Look it up</button>
+        </form>
+        <p class="small" id="lookupHint" style="margin:8px 0 0">We find the roast, origin and a starting recipe. Takes about 10 seconds. Limit 20 lookups a day.</p>
+        <div id="lookupOut"></div>
+      </div>
+      <div>
+        <div id="pastWrap" hidden><div class="lab">Or pick a bean you've logged</div><div class="chips" id="pastBeans"></div></div>
+        <div style="margin-top:18px"><label for="bean">Or just type the name</label><input id="bean" placeholder="e.g. house blend" autocomplete="off"></div>
+        <div style="margin-top:14px"><div class="lab">Roast</div>
+          <div class="seg" role="radiogroup" aria-label="Roast">
+            <input type="radio" name="roast" id="r-light" value="light"><label for="r-light">Light</label>
+            <input type="radio" name="roast" id="r-medium" value="medium" checked><label for="r-medium">Medium</label>
+            <input type="radio" name="roast" id="r-dark" value="dark"><label for="r-dark">Dark</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.recipe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.recipe input{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:28px;padding:10px 14px;min-height:64px}
+.why{background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:14px;font-size:14px}
+.why b{color:var(--tan)}
+</style>
+<section class="step" id="s-recipe">
+  <div class="wrap">
+    <div class="sh"><div><div class="kick">Step 3 of 4</div><h2>Starting recipe</h2></div><button class="ghost" id="resetRecipe" type="button">Reset to suggestion</button></div>
+    <div class="recipe">
+      <div><label for="grind">Grind setting</label><input id="grind" type="number" step="any" inputmode="decimal"></div>
+      <div><label for="dose">Dose in (g)</label><input id="dose" type="number" step="0.1" inputmode="decimal"></div>
+      <div><label for="yield">Yield out (g)</label><input id="yield" type="number" step="0.5" inputmode="decimal"></div>
+    </div>
+    <div class="why" id="why"></div>
+  </div>
+</section>
+
+<style>
+.pull{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px}
+@media(max-width:860px){.pull{grid-template-columns:minmax(0,1fr)}}
+.pull .seg{display:flex;width:100%}
+.pull .seg label{flex:1;justify-content:center}
+.big input#time{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:28px;min-height:64px}
+.mapbox{background:var(--soft);border-radius:20px;padding:12px}
+#map{width:100%;height:280px;display:block}
+.next{margin-top:16px}
+.next .tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.next h3{font-size:clamp(24px,3.4vw,34px);margin-top:10px}
+.next ul{margin:10px 0 0;padding-left:20px}
+.next li{margin:4px 0}
+</style>
+<section class="step" id="s-pull">
+  <div class="wrap">
+    <div class="sh"><div><div class="kick">Step 4 of 4</div><h2>Pull and rate</h2></div></div>
+    <div class="pull">
+      <div>
+        <div class="big"><label for="time">Shot time (s)</label><input id="time" type="number" step="1" inputmode="numeric" placeholder="e.g. 27"></div>
+        <div style="margin-top:12px"><label for="yieldActual">Actual yield (g), if different</label><input id="yieldActual" type="number" step="0.5" inputmode="decimal" placeholder="same as recipe"></div>
+        <div style="margin-top:16px"><div class="lab">How did it taste?</div>
+          <div class="seg" role="radiogroup" aria-label="Taste">
+            <input type="radio" name="taste" id="t-sour" value="sour"><label for="t-sour">Sour</label>
+            <input type="radio" name="taste" id="t-bal" value="balanced"><label for="t-bal">Sweet</label>
+            <input type="radio" name="taste" id="t-bit" value="bitter"><label for="t-bit">Bitter</label>
+          </div>
+        </div>
+        <div style="margin-top:14px"><div class="lab">Body</div>
+          <div class="seg" role="radiogroup" aria-label="Body">
+            <input type="radio" name="body" id="b-thin" value="thin"><label for="b-thin">Thin</label>
+            <input type="radio" name="body" id="b-good" value="good" checked><label for="b-good">Good</label>
+            <input type="radio" name="body" id="b-heavy" value="heavy"><label for="b-heavy">Heavy</label>
+          </div>
+        </div>
+        <div style="margin-top:14px"><label for="note">Note</label><input id="note" placeholder="optional, e.g. channeled" autocomplete="off"></div>
+        <div class="row"><button id="saveShot" type="button">Save shot and set up the next</button><span id="saveMsg" class="small" aria-live="polite"></span></div>
+      </div>
+      <div>
+        <div class="mapbox"><svg id="map" role="img" aria-label="Dial-in map: shot time across, taste down"></svg></div>
+        <div class="next" aria-live="polite"><span class="tag" id="verdictTag"></span><h3 id="nextTitle"></h3><ul id="nextSteps"></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.log{padding:40px 0 48px}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1.5px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td button{min-height:36px;padding:6px 12px;font-size:13px}
+tr.best td:first-child{box-shadow:inset 4px 0 var(--tan)}
+.t-sour{color:var(--sour);font-weight:600}.t-bitter{color:var(--tan);font-weight:600}.t-balanced{color:var(--ok);font-weight:600}
+footer{background:var(--soft);color:var(--mute);padding:22px 0;font-size:13px}
+</style>
+<section class="log" id="log">
+  <div class="wrap">
+    <div class="sh"><div><h2>Shot log</h2><div id="storeNote" class="small">Loading your log…</div></div>
+      <div style="width:min(100%,260px)"><label for="filter">Show bean</label><select id="filter"><option value="">All beans</option></select></div></div>
+    <div id="logOut"></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a href="/privacy" style="color:inherit">Privacy</a> · Starting settings come from manufacturer guides where available; roast shifts are a rule of thumb. Taste wins over the timer.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MACHINES=[
+ {grp:'Machines with a built-in grinder'},
+ {id:'bbe',builtIn:true,name:'Breville Barista Express',min:1,max:16,move:1,zone:null,start:5,dose:18,src:"Breville manual: 16 settings, start at 5. Double basket takes 16–19 g"},
+ {id:'bbei',builtIn:true,name:'Breville Barista Express Impress',min:1,max:25,move:1,zone:null,start:16,src:"Breville manual: 25 settings, start at 16"},
+ {id:'bbp',builtIn:true,name:'Breville Barista Pro',min:1,max:30,move:1,zone:null,start:15,src:"Breville: 30 settings, start at 15"},
+ {id:'btouch',builtIn:true,name:'Breville Barista Touch',min:1,max:30,move:1,zone:null,start:14,src:"Breville: 30 grind levels, start at 14"},
+ {id:'bor',builtIn:true,name:'Breville Oracle',min:1,max:45,move:1,zone:null,start:30,src:"Breville: 45 settings, start at 30"},
+ {id:'botc',builtIn:true,name:'Breville Oracle Touch',min:1,max:45,move:1,zone:null,start:20,src:"Breville: 45 settings, start at 20 (some older manuals say 30)"},
+ {id:'boj',builtIn:true,name:'Breville Oracle Jet',min:1,max:45,move:1,zone:null,start:22,dose:20,src:"Breville: 45 settings, factory setting 22. Auto-doses 18–22 g"},
+ {id:'ninja',builtIn:true,name:'Ninja Luxe Café',min:1,max:25,move:1,zone:null,start:null,src:"Ninja: 25 settings. The machine recommends a grind after each shot, so follow its number for shot one"},
+ {id:'dla',builtIn:true,name:"De'Longhi La Specialista Arte",min:1,max:8,move:1,zone:[3,6],start:null,src:"De'Longhi: 8 settings, 3–6 suits most coffees. Baskets take up to 20 g"},
+ {grp:'Machines without a grinder'},
+ {id:'bamb',name:'Breville Bambino Plus',basket:54,dose:18,src:"Breville: 54mm portafilter, 18 g dose. The 2-cup basket takes 16–19 g"},
+ {id:'gcp',name:'Gaggia Classic Evo Pro',basket:58,dose:16,src:"58mm portafilter. Stock double basket is rated 14 g; 16–18 g is a common start. No PID, so temperature varies"},
+ {id:'silvia',name:'Rancilio Silvia',basket:58,dose:18,src:"58mm, 18 g double basket. No PID: temperature-surf for a 195–205°F brew"},
+ {id:'bdb',name:'Breville Dual Boiler',basket:58,dose:22,src:"Breville: 58mm portafilter, 22 g dose"},
+ {id:'dedica',name:"De'Longhi Dedica EC685",basket:51,dose:14,src:"51mm. Stock pressurized double basket holds about 14 g. Pressurized baskets barely react to grind, so a single-wall basket is needed to really dial in"},
+ {id:'marax',name:'Lelit Mara X',basket:58,dose:18,src:"58mm. Ships with 14–18 g and 18–21 g double baskets"},
+ {id:'micra',name:'La Marzocco Linea Micra',basket:58,dose:17,src:"58mm. Ships with 14 g and 17 g baskets"},
+ {id:'rocket',name:'Rocket Appartamento TCA',basket:58,dose:18,src:"58mm. Rocket's double basket holds about 18 g"},
+ {id:'othermach',name:'Other machine',basket:null,dose:18,src:"Generic 18 g double shot"}
+];
+const GRINDERS=[
+ {id:'sgp',name:'Breville Smart Grinder Pro',min:1,max:60,move:1,zone:[1,30],start:12,src:"Breville manual: espresso 1–30, start at 12"},
+ {id:'enc',name:'Baratza Encore ESP',min:1,max:40,move:1,zone:[1,20],start:null,src:"Baratza manual: espresso range 1–20"},
+ {id:'s30',name:'Baratza Sette 30',min:1,max:30,move:1,zone:[5,10],start:null,src:"Retailer guide: espresso around 5–10"},
+ {id:'s270',name:'Baratza Sette 270',min:1,max:31,move:1,zone:null,start:null,src:"Macro dial 1–31 plus stepless micro ring A–I"},
+ {id:'niche',name:'Niche Zero',min:0,max:50,move:2,zone:[10,20],start:null,src:"Niche: espresso typically 10–20"},
+ {id:'opus',name:'Fellow Opus (stepped)',min:1,max:11,move:0.25,zone:[1,2.5],start:null,src:"Espresso ~1–2.5 per a third-party chart"},
+ {id:'stepless',name:'Stepless grinder',min:0,max:100,move:null,zone:null,start:null,src:"Eureka Mignon, DF64, Opus 2 and similar"},
+ {id:'custom',name:'Other stepped grinder',min:0,max:100,move:1,zone:null,start:null,src:"Generic: one click per adjustment"}
+];
+const ROAST={light:{ratio:2.4,t:[27,34]},medium:{ratio:2.0,t:[25,30]},dark:{ratio:1.7,t:[22,28]}};
+const ROAST_SHIFT={light:-2,medium:0,dark:2};
+
+// ---- prefs
+const LS='edi.v2';
+let P={};try{P=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const saveP=()=>{try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}};
+if(!P.machine&&P.grinder){P.machine=MACHINES.some(m=>m.id===P.grinder)?P.grinder:'othermach'}
+const M=()=>MACHINES.find(m=>m.id&&m.id===P.machine)||null;
+const G=()=>{const m=M();if(!m)return null;return m.builtIn?m:(GRINDERS.find(g=>g.id===P.grinder)||null)};
+const setupName=()=>{const m=M(),g=G();if(!m)return'';return m.builtIn||!g?m.name:`${m.name} + ${g.name}`};
+const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value;
+const setRadio=(n,v)=>{const r=document.querySelector(`input[name=${n}][value="${v}"]`);if(r)r.checked=true};
+const num=i=>parseFloat($(i).value);
+const roast=()=>radio('roast')||'medium';
+const target=()=>P.beanT||ROAST[roast()].t;
+const fmtG=v=>v==null||isNaN(v)?'–':String(+(+v).toFixed(2));
+
+// ---- step 1: machine
+const metaOf=g=>g.basket!==undefined&&!g.builtIn?`${g.basket?g.basket+'mm · ':''}${g.dose} g dose`:g.move===null?'Stepless':`${g.max-g.min+1>45?'Dial '+g.min+'–'+g.max:(g.max-g.min+1)+' settings'}${g.start!=null?' · start '+g.start:''}`;
+function machTiles(){
+  let o='';
+  MACHINES.forEach(m=>{
+    if(m.grp){o+=(o?'</div>':'')+`<div class="grp">${esc(m.grp)}</div><div class="tiles">`;return}
+    o+=`<button class="tile" type="button" data-m="${m.id}" aria-pressed="${P.machine===m.id}"><b>${esc(m.name)}</b><span>${esc(metaOf(m))}</span></button>`;
+  });
+  return o+'</div>';
+}
+function showMachine(edit){
+  const m=M(),g=G(),done=!!(m&&g);
+  $('machSummary').hidden=!done||edit==='m'||edit==='g';
+  $('machPick').hidden=done&&edit!=='m'||(!!m&&!m.builtIn&&!g&&edit!=='m');
+  $('grPick').hidden=!(m&&!m.builtIn&&(!g||edit==='g'));
+  $('grChange').hidden=!(m&&!m.builtIn);
+  if(m){$('machName').textContent=setupName();$('machSrc').textContent=m.src+'.';$('grSrc').textContent=!m.builtIn&&g?`Grinder: ${g.src}.`+(g.move===null?'':' Lower is finer.'):(m.builtIn&&g.move!==null?'Lower is finer.':'')}
+  if(m&&!m.builtIn)$('grPickHead').textContent=`Which grinder do you use with the ${m.name}?`;
+  $('tiles').innerHTML=machTiles();
+  $('gtiles').innerHTML=GRINDERS.map(x=>`<button class="tile" type="button" data-g="${x.id}" aria-pressed="${P.grinder===x.id}"><b>${esc(x.name)}</b><span>${esc(metaOf(x))}</span></button>`).join('');
+}
+$('tiles').addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t)return;
+  P.machine=t.dataset.m;saveP();showMachine();applySuggestion();
+  if(G())$('s-beans').scrollIntoView({behavior:'smooth'});else $('grPick').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('gtiles').addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t)return;
+  P.grinder=t.dataset.g;saveP();showMachine();applySuggestion();
+  $('s-beans').scrollIntoView({behavior:'smooth'});
+});
+$('machChange').addEventListener('click',()=>showMachine('m'));
+$('grChange').addEventListener('click',()=>showMachine('g'));
+
+// ---- step 3: suggestion
+function startGrind(g,r){
+  const sh=ROAST_SHIFT[r]??0;
+  if(!g)return{val:null,text:'Pick your machine first'};
+  if(g.move===null)return{val:null,text:r==='light'?'start a little finer than your usual espresso setting':r==='dark'?'start a little coarser than your usual espresso setting':'start at your usual espresso setting'};
+  let base=g.start,basis='the maker\u2019s suggested start';
+  if(base==null&&g.zone){base=(g.zone[0]+g.zone[1])/2;basis='the middle of its espresso range'}
+  if(base==null)return{val:null,text:'no reference point for this grinder, so start mid-way through its espresso range'};
+  const snap=v=>Math.round(v/g.move)*g.move;
+  const lo=g.zone?g.zone[0]:g.min,hi=g.zone?g.zone[1]:g.max;
+  const val=+Math.min(hi,Math.max(lo,snap(base+sh*g.move))).toFixed(2);
+  const how=sh===0?`${basis}`:`${basis} (${fmtG(snap(base))}), ${Math.abs(sh*g.move)} ${sh<0?'finer':'coarser'} for a ${r} roast`;
+  return{val,text:`${fmtG(val)}: ${how}`};
+}
+function suggestion(){
+  const g=G(),bean=$('bean').value.trim().toLowerCase(),r=roast();
+  const mine=shots.filter(s=>bean&&String(s.bean||'').toLowerCase()===bean&&(!g||s.grinder===g.id));
+  const best=mine.find(s=>s.best);
+  if(best)return{grind:best.grind,dose:best.dose,yield:best.yield,tag:'Your best',why:`Using <b>your best shot</b> of this bean from ${esc(new Date(best.at).toLocaleDateString([], {month:'short',day:'numeric'}))}.`};
+  if(mine[0]&&mine[0].next)return{...mine[0].next,tag:'Next move',why:`Picking up from <b>your last shot</b> of this bean (${esc(mine[0].time)} s, ${esc(mine[0].taste)}).`};
+  const sg=startGrind(g,r),mDose=M()?.dose||18,dose=P.beanDose||mDose,ratio=P.beanRatio||ROAST[r].ratio;
+  return{grind:sg.val,dose,yield:Math.round(dose*ratio),tag:'Starting point',why:`Grind ${esc(sg.text)}. ${P.beanDose?'Dose and ratio from the bean lookup.':`Dose ${dose} g${M()?.dose?' for your '+esc(M().name):''} at 1:${ratio}, typical for a ${r} roast.`} Your burrs and bean freshness can move this a few steps.`};
+}
+function applySuggestion(){
+  const s=suggestion();
+  $('grind').value=s.grind??'';$('dose').value=s.dose??'';$('yield').value=s.yield??'';
+  $('why').innerHTML=s.why;P.tag=s.tag;
+  update();
+}
+$('resetRecipe').addEventListener('click',applySuggestion);
+
+// ---- advice engine
+function advise(s){
+  const [lo,hi]=target(),g=G();
+  const fast=s.time<lo,slow=s.time>hi,way=s.time<lo-6||s.time>hi+8;
+  let grind=0,yieldD=0,doseD=0,steps=[],title,tag;
+  if(fast&&s.taste!=='bitter'){grind=way?-2:-1;title='Grind finer';tag='Fast and under-extracted';steps.push('Water is rushing through, so it tastes sour. Finer grind slows it down.')}
+  else if(fast&&s.taste==='bitter'){grind=-1;title='Fix the puck, then a touch finer';tag='Fast but bitter: channeling';steps.push('Water found a crack in the puck. Break up clumps, level the bed, tamp flat.')}
+  else if(slow&&s.taste!=='sour'){grind=way?2:1;title='Grind coarser';tag='Slow and over-extracted';steps.push('Slow shots pull out harsh, dry flavors. Coarser grind speeds it up.')}
+  else if(slow&&s.taste==='sour'){doseD=-0.5;grind=1;title='Less coffee, a touch coarser';tag='Slow but sour: choking';steps.push('The puck is choking the flow. Drop 0.5 g and go one step coarser.')}
+  else if(s.taste==='sour'){yieldD=Math.round(s.dose*0.2);title=`Pull longer: +${yieldD} g`;tag='On time, still sour';steps.push('Let more water through to pull out sweetness. Still sour after that? Go one step finer.')}
+  else if(s.taste==='bitter'){yieldD=-Math.round(s.dose*0.15);title=`Pull shorter: ${yieldD} g`;tag='On time, a bit bitter';steps.push('Stop earlier so less of the harsh late extraction lands in the cup.')}
+  else{title='Dialed in.';tag='Balanced and on time';steps.push('Save it and mark it best. Next time you pick this bean, it starts here.')}
+  if(s.body==='thin'&&s.taste!=='bitter')steps.push('Thin body: try less yield or +0.5–1 g dose.');
+  if(s.body==='heavy'&&s.taste!=='sour')steps.push('Very intense: try 2–4 g more yield.');
+  const cur=num('grind');let nextGrind=isNaN(cur)?null:cur,grindText='';
+  if(grind&&g){
+    if(g.move===null)grindText=`${Math.abs(grind)>1?'A noticeable':'A small'} nudge ${grind<0?'finer':'coarser'}`;
+    else{const d=grind*g.move;if(!isNaN(cur)){nextGrind=+Math.min(g.max,Math.max(g.min,cur+d)).toFixed(2);grindText=`Grind ${fmtG(cur)} → ${fmtG(nextGrind)}`}else grindText=`${Math.abs(d)} step${Math.abs(d)>1?'s':''} ${d<0?'finer':'coarser'}`}
+  }
+  if(grindText)steps.unshift(grindText+'.');
+  const next={grind:nextGrind,dose:+(s.dose+doseD).toFixed(1),yield:Math.round(s.yield+yieldD)};
+  return{title,tag,steps,next,lo,hi};
+}
+function shot(){const ya=num('yieldActual');return{dose:num('dose'),yield:isNaN(ya)?num('yield'):ya,time:num('time'),taste:radio('taste'),body:radio('body'),roast:roast()}}
+
+// ---- render
+let lastAdvice=null;
+function update(){
+  const g=G(),s=shot(),[lo,hi]=target();
+  ['bean','grind','dose','yield'].forEach(k=>P[k]=$(k).value);P.roast=roast();saveP();
+  $('tkBean').textContent=$('bean').value.trim()||'Pick your beans';
+  $('tkMach').textContent=g?setupName():(M()?M().name+' · pick a grinder':'No machine set');
+  $('tkGrind').textContent=g&&g.move===null?'feel':fmtG(num('grind'));
+  $('tkDose').textContent=isNaN(num('dose'))?'–':num('dose');
+  $('tkYield').textContent=isNaN(num('yield'))?'–':num('yield');
+  $('tkTime').textContent=`${lo}–${hi}`;
+  $('tkTag').textContent=P.tag||'Next shot';
+  $('tkBasis').textContent=!g?(M()?'Pick the grinder you use with it.':'Set your machine below to get started.'):`Ratio 1:${(num('yield')/num('dose')||0).toFixed(1)} · aim for ${lo}–${hi} s · ${roast()} roast`;
+  lastAdvice=null;
+  if(s.time>0&&s.taste&&s.dose>0&&s.yield>0){
+    const a=advise(s);lastAdvice=a;
+    $('verdictTag').textContent=a.tag;$('nextTitle').textContent=a.title;
+    $('nextSteps').innerHTML=a.steps.map(t=>`<li>${esc(t)}</li>`).join('');
+    $('verdictTag').hidden=false;
+  }else{
+    $('verdictTag').hidden=true;$('nextTitle').textContent='Pull your shot, then enter the time and tap how it tasted.';$('nextSteps').innerHTML='';
+  }
+  draw();
+}
+
+// ---- map
+const svg=$('map'),TY={sour:-1,balanced:0,bitter:1};
+function draw(){
+  const W=svg.clientWidth||600,H=svg.clientHeight||280,p={l:66,r:14,t:20,b:34};
+  const s=shot(),[lo,hi]=target();
+  const x=t=>p.l+(Math.min(45,Math.max(12,t))-12)/33*(W-p.l-p.r);
+  const y=v=>p.t+(v+1.4)/2.8*(H-p.t-p.b);
+  let o=`<rect x="${x(lo)}" y="${y(-.42)}" width="${x(hi)-x(lo)}" height="${y(.42)-y(-.42)}" rx="14" fill="#2f9e6e" opacity=".18"/><text x="${(x(lo)+x(hi))/2}" y="${y(-.42)-7}" text-anchor="middle" font-size="12" font-weight="700" fill="#2f9e6e">sweet spot</text>`;
+  [['Sour',-1],['Sweet',0],['Bitter',1]].forEach(([l,v])=>{o+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".1"/><text x="${p.l-10}" y="${y(v)+4}" text-anchor="end" font-size="12" font-weight="600" fill="currentColor" opacity=".7">${l}</text>`});
+  [15,20,25,30,35,40,45].forEach(t=>{o+=`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".55">${t}s</text>`});
+  const bean=$('bean').value.trim().toLowerCase();
+  shots.filter(h=>bean&&String(h.bean||'').toLowerCase()===bean).slice(0,12).forEach(h=>{o+=`<circle cx="${x(h.time)}" cy="${y(TY[h.taste]??0)+((h.time*7)%9-4)}" r="5" fill="currentColor" opacity=".2"/>`});
+  if(s.time>0&&s.taste){
+    const cx=x(s.time),cy=y(TY[s.taste]),tx=(x(lo)+x(hi))/2,ty=y(0),dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy);
+    if(d>28){o+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a1f"/></marker></defs><line x1="${cx+dx/d*15}" y1="${cy+dy/d*15}" x2="${tx-dx/d*16}" y2="${ty-dy/d*16}" stroke="#ff5a1f" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ah)"/>`}
+    o+=`<circle cx="${cx}" cy="${cy}" r="12" fill="#ff5a1f" stroke="var(--bg)" stroke-width="3"/><text x="${cx}" y="${cy-19}" text-anchor="middle" font-size="12" font-weight="700" fill="#ff5a1f">this shot</text>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.color=getComputedStyle(document.body).color;svg.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+// ---- storage
+let shots=[],store=null;
+const LOGK='edi.shots.v1';
+const local={kind:'local',
+  load(){try{shots=JSON.parse(localStorage.getItem(LOGK)||'[]')}catch(e){shots=[]}renderLog()},
+  persist(){try{localStorage.setItem(LOGK,JSON.stringify(shots))}catch(e){}},
+  async save(s){shots=[s,...shots.filter(x=>x.id!==s.id)];this.persist();renderLog()},
+  async patch(id,f){const s=shots.find(x=>x.id===id);if(s)Object.assign(s,f);this.persist();renderLog()},
+  async del(id){shots=shots.filter(x=>x.id!==id);this.persist();renderLog()}};
+const useLocal=()=>{if(store)return;store=local;$('storeNote').textContent='Saved on this device only.';local.load()};
+function initStore(){useLocal()}
+
+function renderLog(){
+  const beans=[];const seen=new Set();
+  shots.forEach(s=>{const k=String(s.bean||'').toLowerCase();if(s.bean&&!seen.has(k)){seen.add(k);beans.push({name:s.bean,best:shots.some(x=>x.best&&String(x.bean).toLowerCase()===k),roast:s.roast})}});
+  $('pastWrap').hidden=!beans.length;
+  $('pastBeans').innerHTML=beans.slice(0,10).map((b,i)=>`<button class="chip" type="button" data-i="${i}">${b.best?'<span class="star">★</span>':''}${esc(b.name)}</button>`).join('');
+  $('pastBeans').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const b=beans[+c.dataset.i];$('bean').value=b.name;if(b.roast)setRadio('roast',b.roast);P.beanDose=P.beanRatio=P.beanT=null;applySuggestion();$('s-recipe').scrollIntoView({behavior:'smooth'})};
+  const f=$('filter'),cur=f.value;
+  f.innerHTML='<option value="">All beans</option>'+beans.map(b=>`<option>${esc(b.name)}</option>`).join('');
+  if(beans.some(b=>b.name===cur))f.value=cur;
+  const rows=shots.filter(s=>!f.value||s.bean===f.value);
+  $('logOut').innerHTML=!rows.length?'<p class="small">No shots yet. Your saved shots show up here.</p>':`<table class="stack"><thead><tr><th>When</th><th>Bean</th><th>Grind</th><th>Recipe</th><th>Time</th><th>Taste</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(s=>`<tr class="${s.best?'best':''}"><td>${esc(new Date(s.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td>${esc(s.bean||'—')}</td><td>${esc(s.grind??'—')}</td><td>${esc(s.dose)} g → ${esc(s.yield)} g</td><td>${esc(s.time)} s</td><td class="t-${esc(s.taste)}">${esc(s.taste==='balanced'?'sweet':s.taste)}${s.body&&s.body!=='good'?', '+esc(s.body):''}</td><td>${esc(s.note||'')}</td><td><div class="chips"><button class="ghost" data-best="${esc(s.id)}" aria-pressed="${!!s.best}">${s.best?'★ Best':'☆ Best'}</button><button class="ghost" data-del="${esc(s.id)}" aria-label="Delete shot">Delete</button></div></td></tr>`).join('')}</tbody></table>`;
+  draw();
+}
+$('logOut').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!store)return;
+  try{
+    if(b.dataset.del){const s=shots.find(x=>x.id===b.dataset.del);await store.del(b.dataset.del);if(s)showUndo(s)}
+    else if(b.dataset.best){const s=shots.find(x=>x.id===b.dataset.best);
+      // one best per bean
+      for(const o of shots)if(o.id!==s.id&&o.best&&String(o.bean).toLowerCase()===String(s.bean).toLowerCase())await store.patch(o.id,{best:false});
+      await store.patch(s.id,{best:!s.best})}
+  }catch(err){$('storeNote').textContent='Could not update the log. Try again.'}
+});
+function showUndo(s){
+  $('storeNote').innerHTML='Shot deleted. <button class="ghost" id="undo" style="min-height:34px;padding:4px 12px">Undo</button>';
+  $('undo').onclick=async()=>{await store.save(s);$('storeNote').textContent='Saved on this device only.'};
+}
+$('filter').addEventListener('change',renderLog);
+
+$('saveShot').addEventListener('click',async()=>{
+  const s=shot();
+  if(!G()){$('saveMsg').textContent='Set your machine and grinder first.';return}
+  if(!(s.dose>0&&s.yield>0&&s.time>0&&s.taste)){$('saveMsg').textContent='Enter the time and tap a taste first.';return}
+  if(!store){$('saveMsg').textContent='Log is still loading.';return}
+  const a=lastAdvice;
+  const rec={machine:P.machine,id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),bean:$('bean').value.trim(),grinder:P.grinder,grind:isNaN(num('grind'))?null:num('grind'),...s,note:$('note').value.trim(),best:false,next:a?a.next:null};
+  try{
+    await store.save(rec);
+    $('saveMsg').textContent='Saved. Next shot is set up above.';
+    if(a){$('grind').value=a.next.grind??$('grind').value;$('dose').value=a.next.dose;$('yield').value=a.next.yield;$('why').innerHTML=`Adjusted from <b>your last shot</b>: ${esc(a.title.replace(/\.$/,''))}.`;P.tag='Next move'}
+    ['time','yieldActual','note'].forEach(i=>$(i).value='');
+    document.querySelectorAll('input[name=taste]').forEach(r=>r.checked=false);setRadio('body','good');
+    update();window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){$('saveMsg').textContent='Could not save. Try again.'}
+});
+
+// ---- bean lookup (server: /api/lookup-bean)
+let lastLookup=null;
+$('lookupForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=$('beanQuery').value.trim();if(q.length<3)return;
+  const out=$('lookupOut'),btn=$('lookupBtn');
+  btn.disabled=true;btn.textContent='Looking…';out.innerHTML='<p class="small">Looking up roaster details…</p>';
+  try{
+    const res=await fetch('/api/lookup-bean',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
+    const data=await res.json().catch(()=>null);
+    if(!res.ok)throw {status:res.status,msg:data&&data.error};
+    showLookup(data,q);
+  }catch(err){
+    out.innerHTML=`<p class="small">${esc(err&&err.msg||'Could not look that up. Try a different name, or type it in.')}</p>`;
+  }finally{btn.disabled=false;btn.textContent='Look it up'}
+});
+function showLookup(r,q){
+  const out=$('lookupOut');
+  if(!r||typeof r!=='object'){out.innerHTML='<p class="small">No result. Try a different name.</p>';return}
+  lastLookup=[r,q];
+  const rr=['light','medium','dark'].includes(r.roast)?r.roast:'medium';
+  const dose=+r.dose||M()?.dose||18,ratio=+r.ratio||ROAST[rr].ratio,sg=startGrind(G(),rr);
+  const src=(Array.isArray(r.sources)?r.sources:[]).filter(s=>/^https:\/\//.test(s?.url||'')).slice(0,4);
+  out.innerHTML=`<div class="card">
+    <div class="small">${r.found?'Found':'Not an exact match: generic suggestion'}${r.roaster?' · '+esc(r.roaster):''}</div>
+    <h3 style="font-size:26px;margin-top:6px">${esc(r.name||q)}</h3>
+    <p class="small" style="margin:6px 0 0">${[r.origin,r.process,rr+' roast'].filter(Boolean).map(esc).join(' · ')}${Array.isArray(r.notes)&&r.notes.length?' · '+r.notes.slice(0,5).map(esc).join(', '):''}</p>
+    <div class="facts">
+      <div><span class="small">Grind</span><b>${sg.val!=null?esc(fmtG(sg.val)):'–'}</b></div>
+      <div><span class="small">Dose</span><b>${esc(dose)} g</b></div>
+      <div><span class="small">Yield</span><b>${esc(Math.round(dose*ratio))} g</b></div>
+      <div><span class="small">Time</span><b>${esc(r.timeMin||ROAST[rr].t[0])}–${esc(r.timeMax||ROAST[rr].t[1])} s</b></div>
+      ${r.tempC?`<div><span class="small">Water</span><b>${esc(r.tempC)}°C</b></div>`:''}
+    </div>
+    ${r.advice?`<p style="margin:0">${esc(r.advice)}</p>`:''}
+    <div class="row"><button id="applyBean" type="button">Use these beans</button><span class="small">AI suggestion. Check it against the roaster's notes.</span></div>
+    ${src.length?`<p class="small src">Sources: ${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(' · ')}</p>`:''}
+  </div>`;
+  $('applyBean').onclick=()=>{
+    $('bean').value=r.name||q;setRadio('roast',rr);
+    P.beanDose=dose;P.beanRatio=ratio;P.beanT=(+r.timeMin&&+r.timeMax)?[+r.timeMin,+r.timeMax]:null;
+    applySuggestion();$('s-recipe').scrollIntoView({behavior:'smooth'});
+  };
+}
+
+// ---- wiring
+$('bean').addEventListener('change',()=>{P.beanDose=P.beanRatio=P.beanT=null;applySuggestion()});
+document.querySelectorAll('input[name=roast]').forEach(r=>r.addEventListener('change',()=>{applySuggestion();if(lastLookup)showLookup(...lastLookup)}));
+['grind','dose','yield','time','yieldActual','bean'].forEach(i=>$(i).addEventListener('input',update));
+document.querySelectorAll('input[name=taste],input[name=body]').forEach(r=>r.addEventListener('change',update));
+
+// restore
+if(P.bean)$('bean').value=P.bean;
+if(P.roast)setRadio('roast',P.roast);
+['grind','dose','yield'].forEach(k=>{if(P[k]!=null&&P[k]!=='')$(k).value=P[k]});
+showMachine();
+if($('grind').value===''&&$('dose').value===''){applySuggestion()}else{$('why').innerHTML=G()?'Your saved recipe. Press <b>Reset to suggestion</b> for a fresh start.':'Pick your machine to get a suggested grind.';update()}
+initStore();
+}
+</script>
+</body>
+</html>

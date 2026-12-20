@@ -43,22 +43,25 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: "claude-sonnet-4-6",
         max_tokens: 1000,
-        system: `You are a coffee expert with deep knowledge of specialty coffee roasters worldwide.
-Given a bean name or roaster + bean description, return ONLY a JSON object with these exact fields:
+        system: `You help home baristas dial in espresso. Given a coffee name or roaster + coffee, find what you know about it (roaster, origin, process, roast level, tasting notes) and suggest a starting espresso recipe for a home machine.
+Return ONLY a JSON object with these exact fields:
 {
-  "roasterName": string,
-  "beanName": string,
+  "found": boolean (false if you cannot identify this exact coffee),
+  "name": string,
+  "roaster": string,
   "origin": string,
-  "variety": string,
-  "process": string (one of: washed, natural, honey, anaerobic),
-  "roast": string (one of: light, medium_light, medium, medium_dark, dark),
-  "tasteNotes": string[],
-  "grindAdj": number (-1.5 to 1.5, positive = coarser),
-  "confidence": string (one of: high, medium, low),
-  "confidenceNote": string,
-  "espressoNotes": string
+  "process": string,
+  "roast": string (one of: light, medium, dark; medium-light counts as light, medium-dark as dark),
+  "notes": string[],
+  "dose": number (grams),
+  "ratio": number (e.g. 2 for 1:2),
+  "timeMin": number (seconds),
+  "timeMax": number (seconds),
+  "tempC": number or null,
+  "advice": string (two short plain sentences),
+  "sources": []
 }
-No markdown, no explanation. If unsure, make best inference and set confidence to low.`,
+Never invent facts: use an empty string for anything unknown. No markdown, no explanation.`,
         messages: [{ role: "user", content: `Look up this coffee bean: "${sanitized}"` }],
       }),
     });
