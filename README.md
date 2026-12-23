@@ -64,7 +64,7 @@ Then Deployments → Redeploy. Without this step the lookup still works, but its
 
 ## Running costs
 
-Only cost is Anthropic API usage. Each lookup does 1 or 2 web searches ($10 per 1,000 searches) plus tokens to read the results ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Expect roughly $0.05 to $0.12 per lookup with Claude Sonnet 4.6. This is an estimate: the real usage of each lookup is written to the Vercel function log as "Lookup usage".
+Only cost is Anthropic API usage. Each lookup does 1 or 2 web searches ($10 per 1,000 searches) plus tokens to read the results ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Expect roughly $0.01 to $0.03 per lookup with Claude Haiku 5.5. This is an estimate: the real usage of each lookup is written to the Vercel function log as "Lookup usage".
 
 Limits per day: 20 lookups per visitor and 100 for the whole site. Both are set at the top of `api/lookup-bean.js`.
 

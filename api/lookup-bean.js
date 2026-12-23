@@ -6,7 +6,7 @@
 
 import { createHmac } from "node:crypto";
 
-const MODEL         = "claude-sonnet-4-6";
+const MODEL         = "claude-haiku-5-5";
 const MAX_SEARCHES  = 2;   // per lookup; each one is billed
 const VISITOR_LIMIT = 20;
 const SITE_LIMIT    = 100;
@@ -104,7 +104,8 @@ async function askClaude(query) {
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 2000,
+        max_tokens: 6000, // includes the model's thinking
+        output_config: { effort: "low" },
         system: SYSTEM_PROMPT,
         messages,
         tools: [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_SEARCHES }],
