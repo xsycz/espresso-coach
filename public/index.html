@@ -159,7 +159,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
           <input id="beanQuery" placeholder="Roaster and coffee, e.g. Onyx Monarch" autocomplete="off" aria-label="Coffee to look up">
           <button id="lookupBtn" type="submit">Look it up</button>
         </form>
-        <p class="small" id="lookupHint" style="margin:8px 0 0">We find the roast, origin and a starting recipe. Takes about 10 seconds. Limit 20 lookups a day.</p>
+        <p class="small" id="lookupHint" style="margin:8px 0 0">We search the web for the roast and origin, and suggest a starting recipe. Can take up to a minute. Limit 20 lookups a day.</p>
         <div id="lookupOut"></div>
       </div>
       <div>
@@ -663,7 +663,7 @@ $('lookupForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const q=$('beanQuery').value.trim();if(q.length<3)return;
   const out=$('lookupOut'),btn=$('lookupBtn');
-  btn.disabled=true;btn.textContent='Looking…';out.innerHTML='<p class="small">Looking up roaster details…</p>';
+  btn.disabled=true;btn.textContent='Looking…';out.innerHTML='<p class="small">Searching the web for this coffee…</p>';
   try{
     const res=await fetch('/api/lookup-bean',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
     const data=await res.json().catch(()=>null);
