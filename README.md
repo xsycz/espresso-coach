@@ -47,7 +47,11 @@ In Vercel → Settings → Environment Variables:
 |------|-------|
 | `ANTHROPIC_API_KEY` | `sk-ant-api03-...` |
 
-Then Deployments → Redeploy.
+### Step 5 — Turn on the lasting daily limit
+
+In Vercel, open the project → Storage → create an **Upstash Redis** database (free plan) and connect it to this project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
+
+Then Deployments → Redeploy. Without this step the lookup still works, but its daily limits reset whenever the server restarts.
 
 ---
 
@@ -60,15 +64,9 @@ Then Deployments → Redeploy.
 
 ## Running costs
 
-Only cost is Anthropic API usage (~$0.002/lookup):
+Only cost is Anthropic API usage. Each lookup does 1 or 2 web searches ($10 per 1,000 searches) plus tokens to read the results ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Expect roughly $0.05 to $0.12 per lookup with Claude Sonnet 4.6. This is an estimate: the real usage of each lookup is written to the Vercel function log as "Lookup usage".
 
-| Monthly lookups | Est. cost |
-|---|---|
-| 1,000 | ~$2 |
-| 10,000 | ~$20 |
-| 50,000 | ~$100 |
-
-Rate limiting is built in: 20 lookups per IP per day stops abuse without affecting real users.
+Limits per day: 20 lookups per visitor and 100 for the whole site. Both are set at the top of `api/lookup-bean.js`.
 
 ---
 
@@ -87,7 +85,7 @@ vercel dev             # runs at http://localhost:3000
 ```
 espresso-coach/
 ├── api/
-│   └── lookup-bean.js    ← Anthropic proxy + rate limiting
+│   └── lookup-bean.js    ← web search lookup + daily limits
 ├── public/
 │   ├── index.html        ← the whole app (machines, dial-in logic, shot log)
 │   └── privacy.html
