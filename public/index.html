@@ -441,9 +441,11 @@ function startGrind(g,r){
   const how=moved===0?basis:`${basis} (${fmtG(mid)}), ${fmtG(Math.abs(moved))} ${moved<0?'finer':'coarser'} for a ${r} roast`;
   return{val,text:`${fmtG(val)}: ${how}`};
 }
+// Which grinder made a shot: a machine with its own grinder counts as the grinder, whatever separate one was picked before.
+const grinderOf=s=>MACHINES.some(m=>m.builtIn&&m.id===s.machine)?s.machine:s.grinder;
 function suggestion(){
   const g=G(),bean=$('bean').value.trim().toLowerCase(),r=roast();
-  const mine=shots.filter(s=>bean&&String(s.bean||'').toLowerCase()===bean&&(!g||s.grinder===g.id));
+  const mine=shots.filter(s=>bean&&String(s.bean||'').toLowerCase()===bean&&(!g||grinderOf(s)===g.id));
   const best=mine.find(s=>s.best);
   if(best)return{grind:best.grind,dose:best.dose,yield:best.yield,tag:'Your best',why:`Using <b>your best shot</b> of this bean from ${esc(new Date(best.at).toLocaleDateString([], {month:'short',day:'numeric'}))}.`};
   if(mine[0]&&mine[0].next)return{...mine[0].next,tag:'Next move',why:`Picking up from <b>your last shot</b> of this bean (${esc(mine[0].time)} s, ${esc(mine[0].taste)}).`};
