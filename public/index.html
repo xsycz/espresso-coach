@@ -6,6 +6,19 @@
 <title>Espresso Coach: dial in your espresso</title>
 <meta name="description" content="Pick your machine and beans, get a starting grind, dose and yield, then rate each shot to get your next adjustment. Free, no account.">
 <meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://espresso-coach-pink.vercel.app/">
+<meta property="og:site_name" content="Espresso Coach">
+<meta property="og:title" content="Espresso Coach: dial in your espresso">
+<meta property="og:description" content="Pick your machine and beans, get a starting recipe, then rate each shot to get your next adjustment. Free, no account.">
+<meta property="og:image" content="https://espresso-coach-pink.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Espresso Coach: your next shot, figured out.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +105,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
 .tile[aria-pressed=true]{border-color:var(--tan);box-shadow:inset 0 0 0 1.5px var(--tan)}
 .tile b{display:block;font-size:15px;line-height:1.25}
 .tile span{font-size:13px;color:var(--mute)}
+.find{max-width:420px;margin-top:14px}
 </style>
 <main id="top">
 <section class="step" id="s-machine">
@@ -103,10 +117,14 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
     </div>
     <div id="machPick">
       <p class="small" style="margin:0">Pick your espresso machine. We'll remember it.</p>
+      <div class="find"><label for="machFind">Search machines</label><input id="machFind" type="search" placeholder="e.g. Bambino" autocomplete="off"></div>
+      <p class="small" id="machFindMsg" role="status" style="margin:8px 0 0"></p>
       <div id="tiles"></div>
     </div>
     <div id="grPick" hidden>
       <div class="grp" id="grPickHead">Which grinder do you use with it?</div>
+      <div class="find"><label for="grFind">Search grinders</label><input id="grFind" type="search" placeholder="e.g. Encore" autocomplete="off"></div>
+      <p class="small" id="grFindMsg" role="status" style="margin:8px 0 0"></p>
       <div id="gtiles"></div>
     </div>
   </div>
@@ -154,6 +172,8 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
             <input type="radio" name="roast" id="r-dark" value="dark"><label for="r-dark">Dark</label>
           </div>
         </div>
+        <div style="margin-top:14px"><label for="roastDate">Roast date (optional, usually printed on the bag)</label><input id="roastDate" type="date"></div>
+        <div id="ageNote" class="why" aria-live="polite" hidden></div>
       </div>
     </div>
   </div>
@@ -163,7 +183,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
 .recipe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .recipe input{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:28px;padding:10px 14px;min-height:64px}
 .why{background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:14px;font-size:14px}
-.why b{color:var(--tan)}
+.why b{color:var(--tan)}.why a{color:inherit}
 </style>
 <section class="step" id="s-recipe">
   <div class="wrap">
@@ -183,6 +203,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
 .pull .seg{display:flex;width:100%}
 .pull .seg label{flex:1;justify-content:center}
 .big input#time{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:28px;min-height:64px}
+.timer{display:flex;gap:10px}.timer input{flex:1}.timer button{flex:0 0 auto;min-width:138px}.timer button[data-on]{background:var(--ink);color:var(--bg)}
 .mapbox{background:var(--soft);border-radius:20px;padding:12px}
 #map{width:100%;height:280px;display:block}
 .next{margin-top:16px}
@@ -196,7 +217,8 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
     <div class="sh"><div><div class="kick">Step 4 of 4</div><h2>Pull and rate</h2></div></div>
     <div class="pull">
       <div>
-        <div class="big"><label for="time">Shot time (s)</label><input id="time" type="number" step="1" inputmode="numeric" placeholder="e.g. 27"></div>
+        <div class="big"><label for="time">Shot time (s)</label><div class="timer"><input id="time" type="number" step="1" inputmode="numeric" placeholder="e.g. 27"><button id="timerBtn" type="button">Start timer</button></div>
+          <p class="small" style="margin:8px 0 0">Start it as you start the shot, and stop when the cup reaches your yield. Or type the time in.</p></div>
         <div style="margin-top:12px"><label for="yieldActual">Actual yield (g), if different</label><input id="yieldActual" type="number" step="0.5" inputmode="decimal" placeholder="same as recipe"></div>
         <div style="margin-top:16px"><div class="lab">How did it taste?</div>
           <div class="seg" role="radiogroup" aria-label="Taste">
@@ -238,6 +260,8 @@ footer{background:var(--soft);color:var(--mute);padding:22px 0;font-size:13px}
     <div class="sh"><div><h2>Shot log</h2><div id="storeNote" class="small">Loading your log…</div></div>
       <div style="width:min(100%,260px)"><label for="filter">Show bean</label><select id="filter"><option value="">All beans</option></select></div></div>
     <div id="logOut"></div>
+    <div class="row"><button class="ghost" id="backupBtn" type="button">Download shot log</button><button class="ghost" id="restoreBtn" type="button">Restore from a file</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
+    <p class="small" id="backupMsg" role="status" style="margin:10px 0 0">Clearing your browser data erases your shots, so download a copy now and then. Restoring adds shots back and never removes any.</p>
   </div>
 </section>
 </main>
@@ -282,7 +306,7 @@ const GRINDERS=[
  {id:'sgp',name:'Breville Smart Grinder Pro',min:1,max:60,move:1,zone:[1,30],start:12,src:"Breville manual: espresso 1–30, start at 12"},
  {id:'df54',name:'DF54',min:0,max:90,move:1,zone:[8,30],start:15,startBy:'a reviewer\u2019s suggested start',src:"Third-party chart: espresso 8–30. One reviewer starts around 15. Zero point varies between units"},
  {id:'df64',name:'DF64',min:0,max:90,move:null,zone:null,start:null,src:"Stepless, dial 0–90. Published espresso numbers disagree and depend on your burrs, so adjust by feel"},
- {id:'mignon',name:'Eureka Mignon',min:0,max:100,move:null,zone:null,start:null,src:"Specialita, Silenzio, Notte and similar. Stepless, and the dial numbers are only reference points, so adjust by feel"},
+ {id:'mignon',name:'Eureka Mignon',also:'Specialita Silenzio Notte',min:0,max:100,move:null,zone:null,start:null,src:"Specialita, Silenzio, Notte and similar. Stepless, and the dial numbers are only reference points, so adjust by feel"},
  {id:'opus',name:'Fellow Opus (stepped)',min:1,max:11,move:0.25,zone:[1,2.5],start:null,src:"Espresso ~1–2.5 per a third-party chart"},
  {id:'opus2',name:'Fellow Opus 2',min:0,max:100,move:null,zone:null,start:null,src:"Fellow: stepless side dial, espresso capable. No published espresso number found, so adjust by feel"},
  {id:'niche',name:'Niche Zero',min:0,max:50,move:2,zone:[10,20],start:null,src:"Niche: espresso typically 10–20"},
@@ -318,8 +342,29 @@ const fmtG=v=>v==null||isNaN(v)?'–':String(+(+v).toFixed(2));
 
 // ---- step 1: machine
 const metaOf=g=>g.basket!==undefined&&!g.builtIn?`${g.basket?g.basket+'mm · ':''}${g.dose} g dose`:g.move===null?'Stepless':g.unit?`Espresso ${g.zone[0]}–${g.zone[1]} ${g.unit}${g.limit?' · '+g.limit:''}`:`${g.max-g.min+1>45?'Dial '+g.min+'–'+g.max:(g.max-g.min+1)+' settings'}${g.start!=null?' · start '+g.start:''}${g.limit?' · '+g.limit:''}`;
+// Search ignores case, accents and punctuation, so "delonghi" finds De'Longhi. Breville is sold as Sage in the UK and Europe.
+const plain=t=>t.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+const CATCHALL=['othermach','stepless','custom'];
+function findIn(list,q){
+  const words=q.split(/\s+/).map(plain).filter(Boolean);
+  if(!words.length)return{list,n:null};
+  const hit=x=>{const t=plain(`${x.name} ${x.also||''} ${/Breville/.test(x.name)?'Sage':''}`);return words.every(w=>t.includes(w))};
+  let items=list.filter(x=>x.id&&hit(x));const n=items.length;
+  if(!n)items=list.filter(x=>CATCHALL.includes(x.id));
+  // keep a heading only when something under it is still showing
+  const out=[];let head=null;
+  list.forEach(x=>{if(x.grp)head=x;else if(items.includes(x)){if(head&&n)out.push(head);head=null;out.push(x)}});
+  return{list:out,n};
+}
+function renderTiles(){
+  [['machFind','machFindMsg','tiles',MACHINES,'m',P.machine,'machine'],['grFind','grFindMsg','gtiles',GRINDERS,'g',P.grinder,'grinder']].forEach(([inp,msg,box,all,key,picked,word])=>{
+    const f=findIn(all,$(inp).value);
+    $(box).innerHTML=tilesHtml(f.list,key,picked);
+    $(msg).textContent=f.n===null?'':f.n?`${f.n} ${word}${f.n>1?'s':''} found.`:`We don't have that ${word} yet. You can still use a general option:`;
+  });
+}
 function tilesHtml(list,key,picked){
-  let o='';
+  let o=list[0]?.grp?'':'<div class="tiles" style="margin-top:12px">';
   list.forEach(x=>{
     if(x.grp){o+=(o?'</div>':'')+`<div class="grp">${esc(x.grp)}</div><div class="tiles">`;return}
     o+=`<button class="tile" type="button" data-${key}="${x.id}" aria-pressed="${picked===x.id}"><b>${esc(x.name)}</b><span>${esc(metaOf(x))}</span></button>`;
@@ -334,8 +379,7 @@ function showMachine(edit){
   $('grChange').hidden=!(m&&!m.builtIn);
   if(m){$('machName').textContent=setupName();$('machSrc').textContent=m.src+'.';$('grSrc').textContent=!m.builtIn&&g?`Grinder: ${g.src}.`+(g.move===null?'':' Lower is finer.'):(m.builtIn&&g.move!==null?'Lower is finer.':'')}
   if(m&&!m.builtIn)$('grPickHead').textContent=`Which grinder do you use with the ${m.name}?`;
-  $('tiles').innerHTML=tilesHtml(MACHINES,'m',P.machine);
-  $('gtiles').innerHTML=tilesHtml(GRINDERS,'g',P.grinder);
+  $('machFind').value=$('grFind').value='';renderTiles();
   const warn=m&&!m.builtIn&&g&&g.warn;$('grWarn').hidden=!warn;$('grWarn').textContent=warn||'';
 }
 $('tiles').addEventListener('click',e=>{
@@ -348,8 +392,39 @@ $('gtiles').addEventListener('click',e=>{
   P.grinder=t.dataset.g;saveP();showMachine();applySuggestion();
   $('s-beans').scrollIntoView({behavior:'smooth'});
 });
+['machFind','grFind'].forEach(i=>$(i).addEventListener('input',renderTiles));
 $('machChange').addEventListener('click',()=>showMachine('m'));
 $('grChange').addEventListener('click',()=>showMachine('g'));
+
+// ---- roast date
+// Rest ranges: Clive Coffee (dark 3-7 days, light 5-10, at least 5-7 for espresso in general).
+// Three weeks: Specialty Coffee Association. Sources disagree on whether very fresh beans run fast or slow,
+// so this only informs and never changes the recipe numbers.
+const REST={light:[5,10],medium:[5,7],dark:[3,7]},FRESH_DAYS=21;
+const REST_SRC='<a href="https://clivecoffee.com/blogs/learn/is-your-coffee-too-fresh" target="_blank" rel="noopener">Clive Coffee</a>';
+const FRESH_SRC='<a href="https://sca.coffee/sca-news/coffee-decoded-9-fresh-coffee" target="_blank" rel="noopener">Specialty Coffee Association</a>';
+const isDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
+const localDay=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// whole calendar days from roast to the given moment, in the person's own time zone
+const beanAge=(day,at)=>isDay(day)?Math.round((Date.parse(localDay(at))-Date.parse(day))/864e5):null;
+const daysTxt=n=>`${n} day${n===1?'':'s'}`;
+function showAge(){
+  const n=beanAge($('roastDate').value,Date.now()),box=$('ageNote');
+  box.hidden=n===null||isNaN(n);if(box.hidden)return;
+  const r=roast(),[a,b]=REST[r],when=n===0?'Roasted today':`Roasted ${daysTxt(n)} ago`;
+  box.innerHTML=n<0?'That date is in the future. Check the bag again.'
+    :n<a?`<b>${when}.</b> That may be too fresh. Beans let out gas after roasting, like a fizzy drink going flat, and it can make shots hard to predict. Resting ${a}–${b} days is suggested for a ${r} roast (${REST_SRC}).`
+    :n<=FRESH_DAYS?`<b>${when}.</b> Rested enough for espresso (${REST_SRC}) and still within about three weeks of roasting, when beans count as fresh (${FRESH_SRC}).`
+    :`<b>${when}.</b> Beans count as fresh for about three weeks (${FRESH_SRC}), so these may taste flatter. Let taste decide. If you froze them, they keep longer.`;
+}
+// A date belongs to one bag: a different bean brings back its own last date, or starts empty.
+function syncRoastDate(){
+  const bean=$('bean').value.trim().toLowerCase();
+  if(bean===(P.dateBean||''))return;
+  const last=shots.find(s=>bean&&String(s.bean||'').toLowerCase()===bean&&isDay(s.roastDate));
+  if(last)$('roastDate').value=last.roastDate;else if(P.dateBean)$('roastDate').value='';
+  P.dateBean=bean;
+}
 
 // ---- step 3: suggestion
 function startGrind(g,r){
@@ -376,6 +451,7 @@ function suggestion(){
   return{grind:sg.val,dose,yield:Math.round(dose*ratio),tag:'Starting point',why:`Grind ${esc(sg.text)}. ${P.beanDose?'Dose and ratio from the bean lookup.':`Dose ${dose} g${M()?.dose?' for your '+esc(M().name):''} at 1:${ratio}, typical for a ${r} roast.`} Your burrs and bean freshness can move this a few steps.`};
 }
 function applySuggestion(){
+  syncRoastDate();
   const s=suggestion();
   $('grind').value=s.grind??'';$('dose').value=s.dose??'';$('yield').value=s.yield??'';
   $('why').innerHTML=s.why;P.tag=s.tag;
@@ -406,13 +482,13 @@ function advise(s){
   const next={grind:nextGrind,dose:+(s.dose+doseD).toFixed(1),yield:Math.round(s.yield+yieldD)};
   return{title,tag,steps,next,lo,hi};
 }
-function shot(){const ya=num('yieldActual');return{dose:num('dose'),yield:isNaN(ya)?num('yield'):ya,time:num('time'),taste:radio('taste'),body:radio('body'),roast:roast()}}
+function shot(){const ya=num('yieldActual');return{dose:num('dose'),yield:isNaN(ya)?num('yield'):ya,time:timer?NaN:num('time'),taste:radio('taste'),body:radio('body'),roast:roast()}}
 
 // ---- render
 let lastAdvice=null;
 function update(){
   const g=G(),s=shot(),[lo,hi]=target();
-  ['bean','grind','dose','yield'].forEach(k=>P[k]=$(k).value);P.roast=roast();saveP();
+  ['bean','grind','dose','yield'].forEach(k=>P[k]=$(k).value);P.roast=roast();P.roastDate=$('roastDate').value;saveP();showAge();
   $('tkBean').textContent=$('bean').value.trim()||'Pick your beans';
   $('tkMach').textContent=g?setupName():(M()?M().name+' · pick a grinder':'No machine set');
   $('tkGrind').textContent=g&&g.move===null?'feel':fmtG(num('grind'));
@@ -432,6 +508,30 @@ function update(){
   }
   draw();
 }
+
+// ---- shot timer
+// Uses the clock rather than counting ticks, so it stays right if the browser slows the page down.
+let timer=null;
+async function keepAwake(t){
+  try{const l=await navigator.wakeLock.request('screen');if(timer===t)t.lock=l;else l.release()}catch(e){}
+}
+function stopTimer(keep=true){
+  if(!timer)return;
+  const t=timer;timer=null;clearInterval(t.tick);
+  if(t.lock)t.lock.release().catch(()=>{});
+  delete $('timerBtn').dataset.on;$('timerBtn').textContent='Start timer';
+  if(keep)$('time').value=Math.round((Date.now()-t.from)/1000);
+}
+$('timerBtn').addEventListener('click',()=>{
+  if(timer){stopTimer();update();return}
+  const t=timer={from:Date.now()};
+  $('time').value='';update();$('time').value=0;
+  t.tick=setInterval(()=>{$('time').value=Math.floor((Date.now()-t.from)/1000)},200);
+  $('timerBtn').dataset.on='1';$('timerBtn').textContent='Stop timer';
+  keepAwake(t);
+});
+// typing a time by hand takes over from a running timer
+$('time').addEventListener('input',()=>stopTimer(false));
 
 // ---- map
 const svg=$('map'),TY={sour:-1,balanced:0,bitter:1};
@@ -459,7 +559,7 @@ let shots=[],store=null;
 const LOGK='edi.shots.v1';
 const local={kind:'local',
   load(){try{shots=JSON.parse(localStorage.getItem(LOGK)||'[]')}catch(e){shots=[]}renderLog()},
-  persist(){try{localStorage.setItem(LOGK,JSON.stringify(shots))}catch(e){}},
+  persist(){try{localStorage.setItem(LOGK,JSON.stringify(shots));return true}catch(e){return false}},
   async save(s){shots=[s,...shots.filter(x=>x.id!==s.id)];this.persist();renderLog()},
   async patch(id,f){const s=shots.find(x=>x.id===id);if(s)Object.assign(s,f);this.persist();renderLog()},
   async del(id){shots=shots.filter(x=>x.id!==id);this.persist();renderLog()}};
@@ -476,7 +576,7 @@ function renderLog(){
   f.innerHTML='<option value="">All beans</option>'+beans.map(b=>`<option>${esc(b.name)}</option>`).join('');
   if(beans.some(b=>b.name===cur))f.value=cur;
   const rows=shots.filter(s=>!f.value||s.bean===f.value);
-  $('logOut').innerHTML=!rows.length?'<p class="small">No shots yet. Your saved shots show up here.</p>':`<table class="stack"><thead><tr><th>When</th><th>Bean</th><th>Grind</th><th>Recipe</th><th>Time</th><th>Taste</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(s=>`<tr class="${s.best?'best':''}"><td>${esc(new Date(s.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td>${esc(s.bean||'—')}</td><td>${esc(s.grind??'—')}</td><td>${esc(s.dose)} g → ${esc(s.yield)} g</td><td>${esc(s.time)} s</td><td class="t-${esc(s.taste)}">${esc(s.taste==='balanced'?'sweet':s.taste)}${s.body&&s.body!=='good'?', '+esc(s.body):''}</td><td>${esc(s.note||'')}</td><td><div class="chips"><button class="ghost" data-best="${esc(s.id)}" aria-pressed="${!!s.best}">${s.best?'★ Best':'☆ Best'}</button><button class="ghost" data-del="${esc(s.id)}" aria-label="Delete shot">Delete</button></div></td></tr>`).join('')}</tbody></table>`;
+  $('logOut').innerHTML=!rows.length?'<p class="small">No shots yet. Your saved shots show up here.</p>':`<table class="stack"><thead><tr><th>When</th><th>Bean</th><th>Grind</th><th>Recipe</th><th>Time</th><th>Taste</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(s=>`<tr class="${s.best?'best':''}"><td>${esc(new Date(s.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td>${esc(s.bean||'—')}${beanAge(s.roastDate,s.at)>=0&&isDay(s.roastDate)?`<div class="small">${daysTxt(beanAge(s.roastDate,s.at))} after roast</div>`:''}</td><td>${esc(s.grind??'—')}</td><td>${esc(s.dose)} g → ${esc(s.yield)} g</td><td>${esc(s.time)} s</td><td class="t-${esc(s.taste)}">${esc(s.taste==='balanced'?'sweet':s.taste)}${s.body&&s.body!=='good'?', '+esc(s.body):''}</td><td>${esc(s.note||'')}</td><td><div class="chips"><button class="ghost" data-best="${esc(s.id)}" aria-pressed="${!!s.best}">${s.best?'★ Best':'☆ Best'}</button><button class="ghost" data-del="${esc(s.id)}" aria-label="Delete shot">Delete</button></div></td></tr>`).join('')}</tbody></table>`;
   draw();
 }
 $('logOut').addEventListener('click',async e=>{
@@ -495,13 +595,58 @@ function showUndo(s){
 }
 $('filter').addEventListener('change',renderLog);
 
+// ---- backup: a file the person keeps; nothing is uploaded
+$('backupBtn').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify({app:'espresso-coach',version:1,savedAt:new Date().toISOString(),shots},null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=`espresso-shots-${localDay(Date.now())}.json`;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  $('backupMsg').textContent=`Your download has ${shots.length} shot${shots.length===1?'':'s'}. Keep it somewhere safe, such as your cloud drive or email.`;
+});
+// A backup file could have been edited, so copy over only known fields with the types the page expects.
+function cleanShot(x){
+  if(!x||typeof x!=='object')return null;
+  const n=v=>typeof v==='number'&&isFinite(v)?v:null,t=(v,max)=>typeof v==='string'?v.slice(0,max):'';
+  const id=t(x.id,80);
+  if(!id||!(n(x.at)>0)||isNaN(new Date(x.at))||!['sour','balanced','bitter'].includes(x.taste)||![x.dose,x.yield,x.time].every(v=>n(v)>0))return null;
+  const nx=x.next&&typeof x.next==='object'&&n(x.next.dose)>0&&n(x.next.yield)>0?{grind:n(x.next.grind),dose:x.next.dose,yield:x.next.yield}:null;
+  return{machine:t(x.machine,40)||undefined,id,at:x.at,bean:t(x.bean,200),grinder:t(x.grinder,40)||undefined,grind:n(x.grind),dose:x.dose,yield:x.yield,time:x.time,taste:x.taste,
+    body:['thin','good','heavy'].includes(x.body)?x.body:'good',roast:ROAST[x.roast]?x.roast:'medium',roastDate:isDay(x.roastDate)?x.roastDate:null,note:t(x.note,500),best:x.best===true,next:nx};
+}
+$('restoreFile').addEventListener('change',async e=>{
+  const file=e.target.files[0],say=m=>{$('backupMsg').textContent=m};if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data||data.app!=='espresso-coach'||!Array.isArray(data.shots))throw 0;
+    const have=new Set(shots.map(s=>s.id)),key=s=>s.bean.toLowerCase();
+    const bests=new Set(shots.filter(s=>s.best).map(s=>String(s.bean||'').toLowerCase()));
+    const added=[];let same=0,bad=0;
+    data.shots.forEach(x=>{
+      const s=cleanShot(x);
+      if(!s){bad++;return}
+      if(have.has(s.id)){same++;return}
+      have.add(s.id);
+      // one best per bean, and the one already on this device wins
+      if(s.best){if(bests.has(key(s)))s.best=false;else bests.add(key(s))}
+      added.push(s);
+    });
+    const before=shots;
+    shots=[...shots,...added].sort((a,b)=>b.at-a.at);
+    if(!store.persist()){shots=before;say('This browser would not save the shots, so nothing was changed.');return}
+    renderLog();
+    say([added.length?`Added ${added.length} shot${added.length===1?'':'s'}.`:'No new shots to add.',same?`${same} already here.`:'',bad?`${bad} could not be read and ${bad===1?'was':'were'} skipped.`:''].filter(Boolean).join(' '));
+  }catch(err){say("That file isn't a shot log from this site, so nothing was changed.")}
+  finally{e.target.value=''}
+});
+$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+
 $('saveShot').addEventListener('click',async()=>{
+  if(timer){stopTimer();update()}
   const s=shot();
   if(!G()){$('saveMsg').textContent='Set your machine and grinder first.';return}
   if(!(s.dose>0&&s.yield>0&&s.time>0&&s.taste)){$('saveMsg').textContent='Enter the time and tap a taste first.';return}
   if(!store){$('saveMsg').textContent='Log is still loading.';return}
   const a=lastAdvice;
-  const rec={machine:P.machine,id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),bean:$('bean').value.trim(),grinder:P.grinder,grind:isNaN(num('grind'))?null:num('grind'),...s,note:$('note').value.trim(),best:false,next:a?a.next:null};
+  const rec={machine:P.machine,id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),bean:$('bean').value.trim(),grinder:P.grinder,grind:isNaN(num('grind'))?null:num('grind'),...s,roastDate:$('roastDate').value||null,note:$('note').value.trim(),best:false,next:a?a.next:null};
   try{
     await store.save(rec);
     $('saveMsg').textContent='Saved. Next shot is set up above.';
@@ -560,12 +705,14 @@ function showLookup(r,q){
 // ---- wiring
 $('bean').addEventListener('change',()=>{P.beanDose=P.beanRatio=P.beanT=null;applySuggestion()});
 document.querySelectorAll('input[name=roast]').forEach(r=>r.addEventListener('change',()=>{applySuggestion();if(lastLookup)showLookup(...lastLookup)}));
-['grind','dose','yield','time','yieldActual','bean'].forEach(i=>$(i).addEventListener('input',update));
+['grind','dose','yield','time','yieldActual','bean','roastDate'].forEach(i=>$(i).addEventListener('input',update));
 document.querySelectorAll('input[name=taste],input[name=body]').forEach(r=>r.addEventListener('change',update));
 
 // restore
 if(P.bean)$('bean').value=P.bean;
 if(P.roast)setRadio('roast',P.roast);
+if(isDay(P.roastDate))$('roastDate').value=P.roastDate;
+$('roastDate').max=localDay(Date.now());
 ['grind','dose','yield'].forEach(k=>{if(P[k]!=null&&P[k]!=='')$(k).value=P[k]});
 showMachine();
 if($('grind').value===''&&$('dose').value===''){applySuggestion()}else{$('why').innerHTML=G()?'Your saved recipe. Press <b>Reset to suggestion</b> for a fresh start.':'Pick your machine to get a suggested grind.';update()}
