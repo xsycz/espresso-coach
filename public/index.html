@@ -98,7 +98,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
   <div class="wrap">
     <div class="sh"><div><div class="kick">Step 1 of 4</div><h2>Your machine</h2></div></div>
     <div id="machSummary" class="summary" hidden>
-      <div><div class="small">Dialing in on</div><b id="machName"></b><div class="small" id="machSrc"></div><div class="small" id="grSrc"></div></div>
+      <div><div class="small">Dialing in on</div><b id="machName"></b><div class="small" id="machSrc"></div><div class="small" id="grSrc"></div><p id="grWarn" style="margin:8px 0 0;font-size:15px" hidden></p></div>
       <div class="chips"><button class="ghost" id="machChange" type="button">Change machine</button><button class="ghost" id="grChange" type="button" hidden>Change grinder</button></div>
     </div>
     <div id="machPick">
@@ -107,7 +107,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
     </div>
     <div id="grPick" hidden>
       <div class="grp" id="grPickHead">Which grinder do you use with it?</div>
-      <div class="tiles" id="gtiles"></div>
+      <div id="gtiles"></div>
     </div>
   </div>
 </section>
@@ -270,14 +270,32 @@ const MACHINES=[
  {id:'rocket',name:'Rocket Appartamento TCA',basket:58,dose:18,src:"58mm. Rocket's double basket holds about 18 g"},
  {id:'othermach',name:'Other machine',basket:null,dose:18,src:"Generic 18 g double shot"}
 ];
+// limit: short tile label for grinders that struggle with espresso; warn: the longer version shown once picked.
 const GRINDERS=[
- {id:'sgp',name:'Breville Smart Grinder Pro',min:1,max:60,move:1,zone:[1,30],start:12,src:"Breville manual: espresso 1–30, start at 12"},
+ {grp:'Electric grinders'},
+ {id:'encreg',name:'Baratza Encore (regular)',min:1,max:40,move:1,zone:null,start:8,limit:'made for filter coffee',src:"Baratza manual: 40 settings, start espresso at 8",warn:"This grinder is made for filter coffee, not espresso. Its steps are big, so you may land between too fast and too slow. If you can't get a shot on time, it's the grinder, not you: get as close as you can, then adjust dose or yield."},
  {id:'enc',name:'Baratza Encore ESP',min:1,max:40,move:1,zone:[1,20],start:null,src:"Baratza manual: espresso range 1–20"},
+ {id:'encpro',name:'Baratza Encore ESP Pro',min:0,max:60,move:2.5,zone:[0,40],start:40,src:"Baratza: espresso range 0–40, start at 40 and go finer. Expect the first shot to run fast"},
+ {id:'virtp',name:'Baratza Virtuoso+',min:1,max:40,move:1,zone:null,start:8,limit:'better for filter coffee',src:"Baratza manual: 40 settings, start espresso at 8",warn:"This grinder is mainly sold for drip and pour-over. If you land between two settings, adjust dose or yield instead."},
  {id:'s30',name:'Baratza Sette 30',min:1,max:30,move:1,zone:[5,10],start:null,src:"Retailer guide: espresso around 5–10"},
  {id:'s270',name:'Baratza Sette 270',min:1,max:31,move:1,zone:null,start:null,src:"Macro dial 1–31 plus stepless micro ring A–I"},
- {id:'niche',name:'Niche Zero',min:0,max:50,move:2,zone:[10,20],start:null,src:"Niche: espresso typically 10–20"},
+ {id:'sgp',name:'Breville Smart Grinder Pro',min:1,max:60,move:1,zone:[1,30],start:12,src:"Breville manual: espresso 1–30, start at 12"},
+ {id:'df54',name:'DF54',min:0,max:90,move:1,zone:[8,30],start:15,startBy:'a reviewer\u2019s suggested start',src:"Third-party chart: espresso 8–30. One reviewer starts around 15. Zero point varies between units"},
+ {id:'df64',name:'DF64',min:0,max:90,move:null,zone:null,start:null,src:"Stepless, dial 0–90. Published espresso numbers disagree and depend on your burrs, so adjust by feel"},
+ {id:'mignon',name:'Eureka Mignon',min:0,max:100,move:null,zone:null,start:null,src:"Specialita, Silenzio, Notte and similar. Stepless, and the dial numbers are only reference points, so adjust by feel"},
  {id:'opus',name:'Fellow Opus (stepped)',min:1,max:11,move:0.25,zone:[1,2.5],start:null,src:"Espresso ~1–2.5 per a third-party chart"},
- {id:'stepless',name:'Stepless grinder',min:0,max:100,move:null,zone:null,start:null,src:"Eureka Mignon, DF64, Opus 2 and similar"},
+ {id:'opus2',name:'Fellow Opus 2',min:0,max:100,move:null,zone:null,start:null,src:"Fellow: stepless side dial, espresso capable. No published espresso number found, so adjust by feel"},
+ {id:'niche',name:'Niche Zero',min:0,max:50,move:2,zone:[10,20],start:null,src:"Niche: espresso typically 10–20"},
+ {id:'oxo',name:'OXO Brew Conical Burr',min:1,max:15,move:1,zone:[1,5],start:null,src:"OXO: 15 settings, 1–5 for espresso"},
+ {id:'t064s',name:'Timemore Sculptor 064S',min:0,max:100,move:null,zone:null,start:null,src:"Stepless and espresso capable. No maker's espresso number found, so adjust by feel"},
+ {grp:'Hand grinders (count clicks from fully closed)'},
+ {id:'jultra',name:'1Zpresso J-Ultra',unit:'clicks',min:0,max:500,move:5,zone:[100,140],start:null,src:"CoffeeGeek: espresso 100–140 clicks. One full turn is 100 clicks"},
+ {id:'kultra',name:'1Zpresso K-Ultra',unit:'clicks',min:0,max:500,move:1,zone:[30,45],start:null,limit:'big steps',src:"Reviewer: espresso 30–45 clicks (3.0–4.5 on the dial)",warn:"Its clicks are fairly big for espresso, so one click can overshoot. If you land between two clicks, adjust dose or yield instead."},
+ {id:'c40',name:'Comandante C40',unit:'clicks',min:0,max:50,move:1,zone:[9,12],start:null,limit:'big steps',src:"Reviewer: espresso 9–12 clicks, without the Red Clix add-on",warn:"One click can change shot time by about 10 seconds. If you land between two clicks, adjust dose or yield instead."},
+ {id:'k6',name:'KINGrinder K6',unit:'clicks',min:0,max:300,move:2,zone:[40,60],start:null,src:"KINGrinder chart: espresso 40–60 clicks. One full turn is 60 clicks"},
+ {id:'c3esp',name:'Timemore C3 ESP Pro',unit:'clicks',min:0,max:200,move:1,zone:[24,33],start:null,src:"Retailer guide: espresso 0.8–1.1 turns, about 24–33 clicks. One full turn is 30 clicks"},
+ {grp:'Not listed'},
+ {id:'stepless',name:'Other stepless grinder',min:0,max:100,move:null,zone:null,start:null,src:"Generic: no click stops, so adjust by feel"},
  {id:'custom',name:'Other stepped grinder',min:0,max:100,move:1,zone:null,start:null,src:"Generic: one click per adjustment"}
 ];
 const ROAST={light:{ratio:2.4,t:[27,34]},medium:{ratio:2.0,t:[25,30]},dark:{ratio:1.7,t:[22,28]}};
@@ -289,7 +307,7 @@ let P={};try{P=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
 const saveP=()=>{try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}};
 if(!P.machine&&P.grinder){P.machine=MACHINES.some(m=>m.id===P.grinder)?P.grinder:'othermach'}
 const M=()=>MACHINES.find(m=>m.id&&m.id===P.machine)||null;
-const G=()=>{const m=M();if(!m)return null;return m.builtIn?m:(GRINDERS.find(g=>g.id===P.grinder)||null)};
+const G=()=>{const m=M();if(!m)return null;return m.builtIn?m:(GRINDERS.find(g=>g.id&&g.id===P.grinder)||null)};
 const setupName=()=>{const m=M(),g=G();if(!m)return'';return m.builtIn||!g?m.name:`${m.name} + ${g.name}`};
 const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value;
 const setRadio=(n,v)=>{const r=document.querySelector(`input[name=${n}][value="${v}"]`);if(r)r.checked=true};
@@ -299,12 +317,12 @@ const target=()=>P.beanT||ROAST[roast()].t;
 const fmtG=v=>v==null||isNaN(v)?'–':String(+(+v).toFixed(2));
 
 // ---- step 1: machine
-const metaOf=g=>g.basket!==undefined&&!g.builtIn?`${g.basket?g.basket+'mm · ':''}${g.dose} g dose`:g.move===null?'Stepless':`${g.max-g.min+1>45?'Dial '+g.min+'–'+g.max:(g.max-g.min+1)+' settings'}${g.start!=null?' · start '+g.start:''}`;
-function machTiles(){
+const metaOf=g=>g.basket!==undefined&&!g.builtIn?`${g.basket?g.basket+'mm · ':''}${g.dose} g dose`:g.move===null?'Stepless':g.unit?`Espresso ${g.zone[0]}–${g.zone[1]} ${g.unit}${g.limit?' · '+g.limit:''}`:`${g.max-g.min+1>45?'Dial '+g.min+'–'+g.max:(g.max-g.min+1)+' settings'}${g.start!=null?' · start '+g.start:''}${g.limit?' · '+g.limit:''}`;
+function tilesHtml(list,key,picked){
   let o='';
-  MACHINES.forEach(m=>{
-    if(m.grp){o+=(o?'</div>':'')+`<div class="grp">${esc(m.grp)}</div><div class="tiles">`;return}
-    o+=`<button class="tile" type="button" data-m="${m.id}" aria-pressed="${P.machine===m.id}"><b>${esc(m.name)}</b><span>${esc(metaOf(m))}</span></button>`;
+  list.forEach(x=>{
+    if(x.grp){o+=(o?'</div>':'')+`<div class="grp">${esc(x.grp)}</div><div class="tiles">`;return}
+    o+=`<button class="tile" type="button" data-${key}="${x.id}" aria-pressed="${picked===x.id}"><b>${esc(x.name)}</b><span>${esc(metaOf(x))}</span></button>`;
   });
   return o+'</div>';
 }
@@ -316,8 +334,9 @@ function showMachine(edit){
   $('grChange').hidden=!(m&&!m.builtIn);
   if(m){$('machName').textContent=setupName();$('machSrc').textContent=m.src+'.';$('grSrc').textContent=!m.builtIn&&g?`Grinder: ${g.src}.`+(g.move===null?'':' Lower is finer.'):(m.builtIn&&g.move!==null?'Lower is finer.':'')}
   if(m&&!m.builtIn)$('grPickHead').textContent=`Which grinder do you use with the ${m.name}?`;
-  $('tiles').innerHTML=machTiles();
-  $('gtiles').innerHTML=GRINDERS.map(x=>`<button class="tile" type="button" data-g="${x.id}" aria-pressed="${P.grinder===x.id}"><b>${esc(x.name)}</b><span>${esc(metaOf(x))}</span></button>`).join('');
+  $('tiles').innerHTML=tilesHtml(MACHINES,'m',P.machine);
+  $('gtiles').innerHTML=tilesHtml(GRINDERS,'g',P.grinder);
+  const warn=m&&!m.builtIn&&g&&g.warn;$('grWarn').hidden=!warn;$('grWarn').textContent=warn||'';
 }
 $('tiles').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t)return;
@@ -337,13 +356,14 @@ function startGrind(g,r){
   const sh=ROAST_SHIFT[r]??0;
   if(!g)return{val:null,text:'Pick your machine first'};
   if(g.move===null)return{val:null,text:r==='light'?'start a little finer than your usual espresso setting':r==='dark'?'start a little coarser than your usual espresso setting':'start at your usual espresso setting'};
-  let base=g.start,basis='the maker\u2019s suggested start';
+  let base=g.start,basis=g.startBy||'the maker\u2019s suggested start';
   if(base==null&&g.zone){base=(g.zone[0]+g.zone[1])/2;basis='the middle of its espresso range'}
   if(base==null)return{val:null,text:'no reference point for this grinder, so start mid-way through its espresso range'};
   const snap=v=>Math.round(v/g.move)*g.move;
   const lo=g.zone?g.zone[0]:g.min,hi=g.zone?g.zone[1]:g.max;
   const val=+Math.min(hi,Math.max(lo,snap(base+sh*g.move))).toFixed(2);
-  const how=sh===0?`${basis}`:`${basis} (${fmtG(snap(base))}), ${Math.abs(sh*g.move)} ${sh<0?'finer':'coarser'} for a ${r} roast`;
+  const mid=+snap(base).toFixed(2),moved=+(val-mid).toFixed(2);
+  const how=moved===0?basis:`${basis} (${fmtG(mid)}), ${fmtG(Math.abs(moved))} ${moved<0?'finer':'coarser'} for a ${r} roast`;
   return{val,text:`${fmtG(val)}: ${how}`};
 }
 function suggestion(){
